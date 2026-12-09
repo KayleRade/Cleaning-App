@@ -19,6 +19,13 @@
   .nameRow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
   .nameRow label{font-weight:600;white-space:nowrap}
   .nameRow input{flex:1;min-height:48px;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .tabs{display:flex;gap:10px;margin:4px 0 0}
+  .tabBtn{flex:1;min-height:56px;padding:12px 10px;border-radius:12px;border:1.5px solid var(--green);background:#fff;color:var(--green);font-size:17px;font-weight:700;cursor:pointer}
+  .tabBtn.active{background:var(--green);color:#fff}
+  .tabBtn:active{background:var(--ok-bg)}
+  .tabBtn.active:active{background:var(--green-dark)}
+  .tabPanel{display:none}
+  .tabPanel.active{display:block}
   .sticky{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px}
   .counterBar{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
   .counter{font-size:19px;font-weight:700;flex:1}
@@ -83,17 +90,23 @@
       <label for="cleanerName">Your name</label>
       <input id="cleanerName" type="text" placeholder="e.g. Amanda" autocomplete="name">
     </div>
-    <div class="sticky">
-      <div class="counterBar">
-        <div class="counter"><span id="doneCount">0</span> / 72 done<small id="counterSub">Tap a task to check it off — it is sent to Kate automatically.</small></div>
-        <button class="btn ghost small" id="refreshBtn" type="button">↻ Refresh</button>
-      </div>
-      <div class="progress"><div id="progressFill"></div></div>
+    <div class="tabs" role="tablist" aria-label="Cleaning app sections">
+      <button class="tabBtn active" id="tabBtnChecklist" type="button" role="tab" aria-selected="true" aria-controls="tabChecklist">Cleaning checklist</button>
+      <button class="tabBtn" id="tabBtnInventory" type="button" role="tab" aria-selected="false" aria-controls="tabInventory">Inventory</button>
     </div>
   </header>
 
   <main>
-    <section id="checklistSection" aria-label="Cleaning checklist">
+    <div class="tabPanel active" id="tabChecklist" role="tabpanel" aria-labelledby="tabBtnChecklist">
+      <div class="sticky">
+        <div class="counterBar">
+          <div class="counter"><span id="doneCount">0</span> / 72 done<small id="counterSub">Tap a task to check it off — it is sent to Kate automatically.</small></div>
+          <button class="btn ghost small refreshBtn" type="button">↻ Refresh</button>
+        </div>
+        <div class="progress"><div id="progressFill"></div></div>
+      </div>
+
+      <section id="checklistSection" aria-label="Cleaning checklist">
       <h2>Cleaning checklist</h2>
       <p class="hint">Check off each task as you finish it. Your checks are saved on this phone and sent to Kate in the background — you never leave this page.</p>
       <div id="checklist"></div>
@@ -109,18 +122,28 @@
       </div>
     </section>
 
-    <section id="suppliesSection" aria-label="Supplies">
-      <h2>Supplies</h2>
-      <p class="hint">Tap “−1 used” each time you finish a bottle, roll, or pack. The count updates and Kate sees it in the log.</p>
-      <div id="supplies"></div>
-    </section>
-
-    <section aria-label="Live record">
-      <h2>Live record — what the sheet has</h2>
+    <section aria-label="Live record — rooms">
+      <h2>Live record — rooms checked</h2>
       <p class="hint">This is what Kate sees in the shared log. It refreshes every minute.</p>
-      <div class="recordBox" id="liveRecord"><p class="empty">Loading the live record…</p></div>
-      <p class="syncLine" id="syncLine"></p>
+      <div class="recordBox" id="liveRecordRooms"><p class="empty">Loading the live record…</p></div>
+      <p class="syncLine"></p>
     </section>
+    </div>
+
+    <div class="tabPanel" id="tabInventory" role="tabpanel" aria-labelledby="tabBtnInventory">
+      <section id="suppliesSection" aria-label="Supplies">
+        <h2>Supplies</h2>
+        <p class="hint">Tap “−1 used” each time you finish a bottle, roll, or pack. The count updates and Kate sees it in the log.</p>
+        <div id="supplies"></div>
+      </section>
+
+      <section aria-label="Live record — supplies">
+        <h2>Live record — supplies used</h2>
+        <p class="hint">What the sheet has recorded as used this turnover. It refreshes every minute.</p>
+        <div class="recordBox" id="liveRecordSupplies"><p class="empty">Loading the live record…</p></div>
+        <p class="syncLine"></p>
+      </section>
+    </div>
 
     <section class="ownerNote" aria-label="For the owner">
       <h2>For Kate (owner)</h2>
@@ -313,7 +336,8 @@ var LS = {
   localUsed: "cabin204.localUsed.v1",
   prevSheetUsed: "cabin204.prevSheetUsed.v1",
   sent: "cabin204.sent.v1",
-  sheetCache: "cabin204.sheetCache.v1"
+  sheetCache: "cabin204.sheetCache.v1",
+  tab: "cabin204.tab.v1"
 };
 function lsGet(key, fallback) {
   try { var v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
@@ -635,9 +659,19 @@ function fetchCSV(url) {
 }
 
 /* ---------- Live record (reads the sheet, no sign-in) ---------- */
+function setRefreshDisabled(disabled) {
+  var btns = document.querySelectorAll(".refreshBtn");
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = disabled;
+}
+function setSyncLine(text, isError) {
+  var lines = document.querySelectorAll(".syncLine");
+  for (var i = 0; i < lines.length; i++) {
+    lines[i].classList.toggle("error", !!isError);
+    lines[i].textContent = text;
+  }
+}
 function refreshLive() {
-  var btn = $("refreshBtn");
-  btn.disabled = true;
+  setRefreshDisabled(true);
   return Promise.allSettled([fetchCSV(CSV_URLS.supplies), fetchCSV(CSV_URLS.fr1), fetchCSV(CSV_URLS.fr2)])
     .then(function (results) {
       var ok = 0, errs = [];
@@ -653,20 +687,16 @@ function refreshLive() {
       }
       renderLiveRecord();
       renderSupplies();
-      var line = $("syncLine");
       if (ok === 3) {
-        line.classList.remove("error");
-        line.textContent = "Live record updated " + timeNow() + " · refreshes every minute.";
+        setSyncLine("Live record updated " + timeNow() + " · refreshes every minute.", false);
       } else {
-        line.classList.add("error");
-        line.textContent = "Couldn't reach the sheet for: " + errs.join(", ") + ". Showing the last saved counts — tap ↻ Refresh to try again.";
+        setSyncLine("Couldn't reach the sheet for: " + errs.join(", ") + ". Showing the last saved counts — tap ↻ Refresh to try again.", true);
       }
-      btn.disabled = false;
+      setRefreshDisabled(false);
     })
     .catch(function () {
-      $("syncLine").classList.add("error");
-      $("syncLine").textContent = "Couldn't reach the sheet. Showing the last saved counts — tap ↻ Refresh to try again.";
-      btn.disabled = false;
+      setSyncLine("Couldn't reach the sheet. Showing the last saved counts — tap ↻ Refresh to try again.", true);
+      setRefreshDisabled(false);
     });
 }
 function applySuppliesCSV(text) {
@@ -734,7 +764,7 @@ function applyFR2CSV(text) {
   sheetUsed = used;
 }
 function renderLiveRecord() {
-  var host = $("liveRecord");
+  var roomsHost = $("liveRecordRooms");
   var html = "";
   var anyRoom = false;
   ROOMS.forEach(function (room) {
@@ -753,16 +783,54 @@ function renderLiveRecord() {
     });
     html += "</ul>";
   }
-  host.innerHTML = html;
+  roomsHost.innerHTML = html;
+
+  var supHost = $("liveRecordSupplies");
+  var anyUsed = false;
+  var supHtml = "";
+  SUPPLIES.forEach(function (item) {
+    var used = (sheetUsed[item.name] || 0) + (localUsed[item.name] || 0);
+    if (!used) return;
+    anyUsed = true;
+    var rem = remainingFor(item);
+    supHtml += "<li>" + esc(item.name) + " — used " + used + (rem !== null ? ", " + rem + " left" : "") + "</li>";
+  });
+  supHost.innerHTML = anyUsed
+    ? "<ul>" + supHtml + "</ul>"
+    : "<p class=\"empty\">Nothing logged as used yet this turnover.</p>";
 }
 
 /* ---------- Init ---------- */
+function showTab(name) {
+  var tabs = {
+    checklist: ["tabBtnChecklist", "tabChecklist"],
+    inventory: ["tabBtnInventory", "tabInventory"]
+  };
+  Object.keys(tabs).forEach(function (key) {
+    var btn = $(tabs[key][0]);
+    var panel = $(tabs[key][1]);
+    var active = key === name;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+    panel.classList.toggle("active", active);
+  });
+  lsSet(LS.tab, name);
+  window.scrollTo(0, 0);
+}
 function init() {
   var savedName = lsGet(LS.name, "");
   if (savedName) $("cleanerName").value = savedName;
   $("cleanerName").addEventListener("change", function () { lsSet(LS.name, cleanerName()); });
   $("sendNoteBtn").addEventListener("click", submitNote);
-  $("refreshBtn").addEventListener("click", function () { refreshLive(); });
+  $("tabBtnChecklist").addEventListener("click", function () { showTab("checklist"); });
+  $("tabBtnInventory").addEventListener("click", function () { showTab("inventory"); });
+  var refreshBtns = document.querySelectorAll(".refreshBtn");
+  for (var i = 0; i < refreshBtns.length; i++) {
+    refreshBtns[i].addEventListener("click", function () { refreshLive(); });
+  }
+  var savedTab = lsGet(LS.tab, "checklist");
+  if (savedTab !== "checklist" && savedTab !== "inventory") savedTab = "checklist";
+  showTab(savedTab);
   var cache = lsGet(LS.sheetCache, null);
   if (cache) {
     sheetUsed = cache.used || {};
