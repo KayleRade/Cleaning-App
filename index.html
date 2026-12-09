@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabin Cleaning — 204 Wallace Avenue</title>
+<style>
+  :root{
+    --green:#2e7d32; --green-dark:#1b5e20; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --bg:#f6f7f2; --card:#ffffff; --warn:#b45309;
+    --warn-bg:#fffbeb; --danger:#b91c1c; --danger-bg:#fef2f2; --ok-bg:#f0fdf4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
+  header{padding:18px 0 6px}
+  h1{font-size:23px;line-height:1.2;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .nameRow{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+  .nameRow label{font-weight:600;white-space:nowrap}
+  .nameRow input{flex:1;min-height:48px;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .sticky{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px}
+  .counterBar{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .counter{font-size:19px;font-weight:700;flex:1}
+  .counter small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .progress{height:10px;background:#e8e8e2;border-radius:999px;overflow:hidden;margin-top:6px}
+  .progress > div{height:100%;background:var(--green);width:0%;transition:width .3s}
+  .btn{min-height:48px;padding:12px 18px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .btn:active{background:var(--green-dark)}
+  .btn.ghost{background:#fff;color:var(--green)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+  section{margin-top:22px}
+  section > h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .room{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:4px 14px 10px}
+  .roomHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:10px}
+  .roomHead h3{font-size:17px;margin:0}
+  .roomHead .count{font-size:13px;color:var(--muted);white-space:nowrap}
+  .sent{font-size:13px;color:var(--green);font-weight:700;white-space:nowrap}
+  .sent.pending{color:var(--warn)}
+  .task{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-top:1px solid #f1f1ec;cursor:pointer;min-height:48px}
+  .task input{width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
+  .task span{flex:1}
+  .task.done span{color:var(--muted);text-decoration:line-through}
+  .noteBox{width:100%;min-height:84px;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;resize:vertical}
+  .supGroup{font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+  .supply{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center}
+  .supply .info{flex:1;min-width:0}
+  .supply .nm{font-weight:600}
+  .supply .ct{font-size:14px;color:var(--muted);margin-top:2px}
+  .supply .ct b{color:var(--ink);font-size:16px}
+  .supply .ct b.out{color:var(--danger)}
+  .usedBtn{min-height:48px;min-width:104px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green);font-size:16px;font-weight:700;cursor:pointer;flex:none}
+  .usedBtn:active{background:var(--ok-bg)}
+  .usedBtn:disabled{opacity:.55;cursor:default}
+  .logged{font-size:13px;color:var(--green);font-weight:700}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+  .badge.refill{background:var(--danger-bg);color:var(--danger);border:1px solid #fecaca}
+  .badge.low{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+  .badge.ok{background:var(--ok-bg);color:var(--green);border:1px solid #bbf7d0}
+  .recordBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .recordBox h3{margin:0 0 6px;font-size:16px}
+  .recordBox ul{margin:6px 0;padding-left:20px}
+  .recordBox li{margin:3px 0;font-size:15px}
+  .recordBox .empty{color:var(--muted)}
+  .syncLine{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .syncLine.error{color:var(--danger)}
+  .ownerNote{background:#fffde7;border:1px solid #fde68a;border-radius:12px;padding:14px;font-size:15px}
+  .ownerNote h2{font-size:17px;margin:0 0 6px}
+  .ownerNote p{margin:6px 0}
+  .ownerNote a{color:var(--green-dark)}
+  footer{margin-top:26px;font-size:13px;color:var(--muted);text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cabin Cleaning — 204 Wallace Avenue</h1>
+    <p class="sub">204 Wallace Avenue, Spruce Pine, NC 28777</p>
+    <div class="nameRow">
+      <label for="cleanerName">Your name</label>
+      <input id="cleanerName" type="text" placeholder="e.g. Amanda" autocomplete="name">
+    </div>
+    <div class="sticky">
+      <div class="counterBar">
+        <div class="counter"><span id="doneCount">0</span> / 72 done<small id="counterSub">Tap a task to check it off — it is sent to Kate automatically.</small></div>
+        <button class="btn ghost small" id="refreshBtn" type="button">↻ Refresh</button>
+      </div>
+      <div class="progress"><div id="progressFill"></div></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="checklistSection" aria-label="Cleaning checklist">
+      <h2>Cleaning checklist</h2>
+      <p class="hint">Check off each task as you finish it. Your checks are saved on this phone and sent to Kate in the background — you never leave this page.</p>
+      <div id="checklist"></div>
+    </section>
+
+    <section aria-label="Note to Kate">
+      <h2>Anything to tell Kate?</h2>
+      <p class="hint">Broken, missing, or running low? Write it here and send it.</p>
+      <textarea class="noteBox" id="noteText" placeholder="e.g. The vacuum smells funny, and we are out of trash bags."></textarea>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+        <button class="btn" id="sendNoteBtn" type="button">Send note to Kate</button>
+        <span class="sent" id="noteSent"></span>
+      </div>
+    </section>
+
+    <section id="suppliesSection" aria-label="Supplies">
+      <h2>Supplies</h2>
+      <p class="hint">Tap “−1 used” each time you finish a bottle, roll, or pack. The count updates and Kate sees it in the log.</p>
+      <div id="supplies"></div>
+    </section>
+
+    <section aria-label="Live record">
+      <h2>Live record — what the sheet has</h2>
+      <p class="hint">This is what Kate sees in the shared log. It refreshes every minute.</p>
+      <div class="recordBox" id="liveRecord"><p class="empty">Loading the live record…</p></div>
+      <p class="syncLine" id="syncLine"></p>
+    </section>
+
+    <section class="ownerNote" aria-label="For the owner">
+      <h2>For Kate (owner)</h2>
+      <p>The record lives in the Google Sheet <a href="https://docs.google.com/spreadsheets/d/1TtMPWtaDz3PguHrohiIA-sqpZX1F0KO8rmvP5w33fcU/edit" target="_blank" rel="noopener">“Cabin cleaning — shared log”</a>.</p>
+      <p><strong>Next turnover:</strong> clear the record by deleting all rows in the “Form Responses 1” and “Form Responses 2” tabs.</p>
+      <p><strong>Restocks:</strong> increase the Starting qty on the “Supplies” tab.</p>
+      <p>The sheet keeps every submission, so the list above shows each room as of its latest submission. Unchecking a box on this page does not erase it from the sheet — if a task was checked by mistake, tell Kate and she can clear that row.</p>
+    </section>
+  </main>
+
+  <footer>
+    Cabin Cleaning — 204 Wallace Avenue · Checks and supplies are logged to the shared Google Sheet.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Backend (already set up) ---------- */
+var SHEET_ID = "1TtMPWtaDz3PguHrohiIA-sqpZX1F0KO8rmvP5w33fcU";
+var FORM1 = {
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSeOPmnFqcrRE4u9FXNuAgmadTNeKOZNNdHQmKg3NksSop8VJw/formResponse",
+  fbzx: "4282438949971151741",
+  name: "entry.1878676404",
+  note: "entry.797987305"
+};
+var FORM2 = {
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSf-gahlkHdMJwYpNg4-feRgZGH5ZXQ956A-uLWVAFJ8ELmtXA/formResponse",
+  fbzx: "-7244121232737197577",
+  item: "entry.1918578069",
+  qty: "entry.288525143"
+};
+/* Live record is read from the sheet's public CSV export (the gviz JSON
+   endpoint returns 404 for this sheet; CSV export works with no sign-in). */
+var CSV_URLS = {
+  supplies: "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&gid=0",
+  fr1: "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&gid=1830961805",
+  fr2: "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&gid=1164923241"
+};
+
+/* ---------- Checklist: 72 tasks, 17 sections, exact wording ---------- */
+var ROOMS = [
+  { slug: "kitchen", title: "Kitchen", entry: "entry.1495176666", tasks: [
+    "Clean counters, stovetop, and sink; wipe microwave, toaster, and coffee makers",
+    "Clean out the fridge; toss expired or opened food; wipe shelves",
+    "Wash, dry, and put away all dishes, pots, and pans; run the dishwasher if full",
+    "Wipe cabinet fronts and handles",
+    "Sweep and mop the floor",
+    "Empty the trash and replace the bag",
+    "Restock: paper towels, dish soap, dishwasher pods, hand soap, trash bags",
+    "Wipe the trash can, including the top",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "dining", title: "Dining room", entry: "entry.1288849862", tasks: [
+    "Wipe the table and chairs",
+    "Sweep and mop the floor",
+    "Leave the table setting tidy",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "living", title: "Living room", entry: "entry.1549655647", tasks: [
+    "Dust surfaces and the TV stand; wipe the remote",
+    "Straighten cushions, throws, and blankets",
+    "Vacuum and mop the floors",
+    "Clear spider webs around the fireplace, windows, and doors",
+    "Wipe the window sills for dust",
+    "Wash the French doors (double doors) glass, inside and outside if possible",
+    "Wipe the big window with glass cleaner"
+  ]},
+  { slug: "laundry", title: "Laundry room", entry: "entry.1375240870", tasks: [
+    "Wipe the washer and dryer; clean the lint trap",
+    "Sweep and mop the floor",
+    "Check the clean towel and linen supply",
+    "Wipe the window sills for dust",
+    "Wash all of the used sheets"
+  ]},
+  { slug: "bunk", title: "Bunk bed bedroom", entry: "entry.245498039", tasks: [
+    "Change all bedding and make the beds",
+    "Dust surfaces; wipe light switches and door handles",
+    "Vacuum the floor, including under the beds",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "queen", title: "Queen bedroom", entry: "entry.203627754", tasks: [
+    "Change all bedding and make the bed",
+    "Dust surfaces; wipe light switches and door handles",
+    "Vacuum the floor",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "king", title: "King bedroom", entry: "entry.1721007158", tasks: [
+    "Change all bedding and make the bed",
+    "Dust surfaces; wipe light switches and door handles",
+    "Vacuum the floor",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "bathroom", title: "Bathroom", entry: "entry.524582804", tasks: [
+    "Scrub the toilet, sink, and shower/tub; clean the mirror and fixtures",
+    "Mop the floor",
+    "Restock: toilet paper, hand soap, body wash, shampoo, conditioner, clean towels",
+    "Empty the trash and replace the liner",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "hallways", title: "Hallways", entry: "entry.2077798986", tasks: [
+    "Dust and wipe light switches and door handles",
+    "Vacuum or sweep the floors",
+    "Leave hallways clear and tidy"
+  ]},
+  { slug: "masterbath", title: "Master bathroom", entry: "entry.83120074", tasks: [
+    "Scrub the toilet, sink, and shower/tub; clean the mirror and fixtures",
+    "Mop the floor",
+    "Restock: toilet paper, hand soap, body wash, shampoo, conditioner, clean towels",
+    "Empty the trash and replace the liner",
+    "Wipe the window sills for dust"
+  ]},
+  { slug: "deck", title: "Deck", entry: "entry.1084050273", tasks: [
+    "Sweep the deck; wipe the outdoor furniture",
+    "Wipe the grill if it was used",
+    "Clear all trash and leaves off the deck",
+    "Clear spider webs from the deck rails"
+  ]},
+  { slug: "hottub", title: "Hot tub", entry: "entry.713240216", tasks: [
+    "Check the water level and clarity; remove any debris; put the cover on when done",
+    "Clean and wipe the hot tub",
+    "Sweep around the hot tub",
+    "Clear spider webs around the hot tub",
+    "Check the water with test strips",
+    "Add chemicals as needed"
+  ]},
+  { slug: "outdoors", title: "Outdoors", entry: "entry.702481302", tasks: [
+    "Pick up any trash or debris around the cabin and yard",
+    "Check the parking area is tidy",
+    "Wipe light bulbs and light fixtures; clear spider webs from the fixtures"
+  ]},
+  { slug: "firepit", title: "Fire pit", entry: "entry.580586224", tasks: [
+    "Walk around the fire pit area and clear any trash, bottles, cups, and other debris",
+    "Clear any flammable items from around the fire pit",
+    "Put any wood that is outside the fire pit back in the fire pit"
+  ]},
+  { slug: "garbage", title: "Garbage", entry: "entry.222774910", tasks: [
+    "Take all trash bags to the outdoor bins and replace every bin liner",
+    "Take the recycling out",
+    "Make sure bin lids are closed"
+  ]},
+  { slug: "beforeyouleave", title: "Before you leave", entry: "entry.1372344058", tasks: [
+    "If inventory is low, let the owner know",
+    "If anything is broken or missing, let the owner know"
+  ]},
+  { slug: "ownersupplies", title: "Owner supplies", entry: "entry.540428470", tasks: [
+    "Owner supplies are in the owner's closet, locked — code 000"
+  ]}
+];
+
+/* ---------- Supplies: 29 items with starting counts ---------- */
+/* start: null = not counted. Groups follow the spec. */
+var SUPPLIES = [
+  { group: "Paper & bags", name: "Paper towels", start: 15 },
+  { group: "Paper & bags", name: "Toilet paper", start: 43 },
+  { group: "Paper & bags", name: "Facial tissues", start: 4 },
+  { group: "Paper & bags", name: "Trash bags", start: 2 },
+  { group: "Soaps", name: "Hand soap", start: 2 },
+  { group: "Soaps", name: "Dish soap", start: 2 },
+  { group: "Soaps", name: "Dishwasher pods", start: 1 },
+  { group: "Soaps", name: "Dishwand refills", start: 1 },
+  { group: "Cleaning", name: "All-purpose cleaner", start: 1 },
+  { group: "Cleaning", name: "Oven cleaner", start: 1 },
+  { group: "Cleaning", name: "Spray bottles (assorted cleaners)", start: 1 },
+  { group: "Cleaning", name: "Cleaning wipes", start: 1 },
+  { group: "Cleaning", name: "Cleaning eraser", start: 2 },
+  { group: "Cleaning", name: "Scrub brush", start: 2 },
+  { group: "Toiletries", name: "Shampoo", start: 1 },
+  { group: "Toiletries", name: "Conditioner", start: 3 },
+  { group: "Toiletries", name: "Body wash", start: 3 },
+  { group: "Spa supplies (deck storage box)", name: "Test strips", start: 2 },
+  { group: "Spa supplies (deck storage box)", name: "Floating dispenser", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Sanitizer tablets", start: null },
+  { group: "Spa supplies (deck storage box)", name: "pH Down", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "pH Up", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Chlorinating sanitizer", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Antifoam", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Alkalinity Up", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Simply Soft", start: 2 },
+  { group: "Spa supplies (deck storage box)", name: "Stain & Scale Preventer", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Oxidizing Shock", start: 1 },
+  { group: "Spa supplies (deck storage box)", name: "Clarifier", start: 0, refill: true }
+];
+var TOTAL_TASKS = 72;
+
+/* ---------- Local state (localStorage) ---------- */
+var LS = {
+  checks: "cabin204.checks.v1",
+  name: "cabin204.name",
+  pending: "cabin204.pending.v1",
+  localUsed: "cabin204.localUsed.v1",
+  prevSheetUsed: "cabin204.prevSheetUsed.v1",
+  sent: "cabin204.sent.v1",
+  sheetCache: "cabin204.sheetCache.v1"
+};
+function lsGet(key, fallback) {
+  try { var v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+  catch (e) { return fallback; }
+}
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+var checks = lsGet(LS.checks, {});            /* { roomSlug: [taskIndex, ...] } */
+var pending = lsGet(LS.pending, { rooms: [], uses: [] });
+var localUsed = lsGet(LS.localUsed, {});      /* { supplyName: n } logged since last sheet refresh */
+var prevSheetUsed = lsGet(LS.prevSheetUsed, {});
+var lastSent = lsGet(LS.sent, {});            /* { roomSlug: "HH:MM" } */
+var sheetUsed = {};                           /* { supplyName: n } from Form Responses 2 */
+var sheetChecked = {};                        /* { roomSlug: [taskText, ...] } latest row per room */
+var sheetNotes = [];                          /* [{ts, name, note}] newest first */
+var sheetStarts = {};                         /* { supplyName: n|null } from Supplies tab */
+var sheetLoaded = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function timeNow() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function roomBySlug(slug) {
+  for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].slug === slug) return ROOMS[i];
+  return null;
+}
+function checkedCount() {
+  var n = 0;
+  ROOMS.forEach(function (r) { n += (checks[r.slug] || []).length; });
+  return n;
+}
+function updateCounter() {
+  var done = checkedCount();
+  $("doneCount").textContent = done;
+  $("progressFill").style.width = Math.round(done / TOTAL_TASKS * 100) + "%";
+  $("counterSub").textContent = done === TOTAL_TASKS
+    ? "All 72 done — great job! 🎉"
+    : "Tap a task to check it off — it is sent to Kate automatically.";
+}
+
+/* ---------- Render: checklist ---------- */
+function renderChecklist() {
+  var host = $("checklist");
+  host.innerHTML = "";
+  ROOMS.forEach(function (room) {
+    var box = document.createElement("div");
+    box.className = "room";
+    box.id = "room-" + room.slug;
+    var head = document.createElement("div");
+    head.className = "roomHead";
+    var h = document.createElement("h3");
+    h.textContent = room.title;
+    var meta = document.createElement("div");
+    var cnt = document.createElement("span");
+    cnt.className = "count";
+    cnt.id = "count-" + room.slug;
+    var sent = document.createElement("span");
+    sent.className = "sent";
+    sent.id = "sent-" + room.slug;
+    if (lastSent[room.slug]) sent.textContent = "✓ Sent " + lastSent[room.slug];
+    meta.appendChild(cnt);
+    meta.appendChild(document.createTextNode("  "));
+    meta.appendChild(sent);
+    head.appendChild(h);
+    head.appendChild(meta);
+    box.appendChild(head);
+    room.tasks.forEach(function (task, idx) {
+      var label = document.createElement("label");
+      label.className = "task";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = (checks[room.slug] || []).indexOf(idx) !== -1;
+      if (cb.checked) label.classList.add("done");
+      cb.addEventListener("change", function () { onTaskToggle(room, idx, cb.checked, label); });
+      var span = document.createElement("span");
+      span.textContent = task;
+      label.appendChild(cb);
+      label.appendChild(span);
+      box.appendChild(label);
+    });
+    host.appendChild(box);
+    updateRoomCount(room);
+  });
+}
+function updateRoomCount(room) {
+  var el = $("count-" + room.slug);
+  if (el) el.textContent = (checks[room.slug] || []).length + " / " + room.tasks.length;
+}
+function onTaskToggle(room, idx, isChecked, labelEl) {
+  var list = checks[room.slug] || [];
+  var pos = list.indexOf(idx);
+  if (isChecked && pos === -1) list.push(idx);
+  if (!isChecked && pos !== -1) list.splice(pos, 1);
+  list.sort(function (a, b) { return a - b; });
+  checks[room.slug] = list;
+  lsSet(LS.checks, checks);
+  if (labelEl) labelEl.classList.toggle("done", isChecked);
+  updateRoomCount(room);
+  updateCounter();
+  queueRoomSubmit(room.slug);
+}
+
+/* ---------- Render: supplies ---------- */
+function remainingFor(item) {
+  var start = (sheetStarts[item.name] !== undefined) ? sheetStarts[item.name] : item.start;
+  if (start === null || start === undefined) return null;
+  var used = (sheetUsed[item.name] || 0) + (localUsed[item.name] || 0);
+  return Math.max(0, start - used);
+}
+function renderSupplies() {
+  var host = $("supplies");
+  host.innerHTML = "";
+  var lastGroup = null;
+  SUPPLIES.forEach(function (item) {
+    if (item.group !== lastGroup) {
+      var g = document.createElement("div");
+      g.className = "supGroup";
+      g.textContent = item.group;
+      host.appendChild(g);
+      lastGroup = item.group;
+    }
+    var row = document.createElement("div");
+    row.className = "supply";
+    row.id = "supply-" + item.name.replace(/[^a-z0-9]+/gi, "-");
+    var info = document.createElement("div");
+    info.className = "info";
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = item.name;
+    var ct = document.createElement("div");
+    ct.className = "ct";
+    ct.id = "ct-" + item.name.replace(/[^a-z0-9]+/gi, "-");
+    info.appendChild(nm);
+    info.appendChild(ct);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "usedBtn";
+    btn.textContent = "−1 used";
+    btn.addEventListener("click", function () { logSupply(item, btn); });
+    var logged = document.createElement("span");
+    logged.className = "logged";
+    logged.id = "logged-" + item.name.replace(/[^a-z0-9]+/gi, "-");
+    row.appendChild(info);
+    row.appendChild(logged);
+    row.appendChild(btn);
+    host.appendChild(row);
+    updateSupplyRow(item);
+  });
+}
+function updateSupplyRow(item) {
+  var key = item.name.replace(/[^a-z0-9]+/gi, "-");
+  var ct = $("ct-" + key);
+  if (!ct) return;
+  var start = (sheetStarts[item.name] !== undefined) ? sheetStarts[item.name] : item.start;
+  var rem = remainingFor(item);
+  var html = "";
+  if (start === null || start === undefined) {
+    html = "Not counted — no number tracked";
+  } else {
+    html = "Left: <b class=\"" + (rem === 0 ? "out" : "") + "\">" + rem + "</b> &nbsp;·&nbsp; Started with " + start;
+  }
+  if (item.refill || rem === 0) {
+    html += "<span class=\"badge refill\">⚠ Needs a refill</span>";
+  } else if (rem !== null && rem <= 1) {
+    html += "<span class=\"badge low\">Running low</span>";
+  }
+  ct.innerHTML = html;
+}
+
+/* ---------- Submit to Google Forms (background, no-cors) ---------- */
+function postForm(url, params) {
+  return fetch(url, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params.toString()
+  });
+}
+function cleanerName() { return ($("cleanerName").value || "").trim(); }
+
+var roomTimers = {};
+function queueRoomSubmit(slug) {
+  if (roomTimers[slug]) clearTimeout(roomTimers[slug]);
+  roomTimers[slug] = setTimeout(function () { submitRoom(slug); }, 600);
+  var el = $("sent-" + slug);
+  if (el) { el.textContent = "Sending…"; el.classList.add("pending"); }
+}
+function submitRoom(slug) {
+  var room = roomBySlug(slug);
+  if (!room) return Promise.resolve();
+  var params = new URLSearchParams();
+  (checks[slug] || []).forEach(function (idx) { params.append(room.entry, room.tasks[idx]); });
+  var nm = cleanerName();
+  if (nm) params.append(FORM1.name, nm);
+  params.append("fbzx", FORM1.fbzx);
+  return postForm(FORM1.url, params).then(function () {
+    lastSent[slug] = timeNow();
+    lsSet(LS.sent, lastSent);
+    var el = $("sent-" + slug);
+    if (el) { el.textContent = "✓ Sent " + lastSent[slug]; el.classList.remove("pending"); }
+    removePendingRoom(slug);
+  }).catch(function () {
+    var el = $("sent-" + slug);
+    if (el) { el.textContent = "Not sent — will retry"; el.classList.add("pending"); }
+    addPendingRoom(slug);
+  });
+}
+function addPendingRoom(slug) {
+  if (pending.rooms.indexOf(slug) === -1) { pending.rooms.push(slug); lsSet(LS.pending, pending); }
+}
+function removePendingRoom(slug) {
+  var i = pending.rooms.indexOf(slug);
+  if (i !== -1) { pending.rooms.splice(i, 1); lsSet(LS.pending, pending); }
+}
+function submitNote() {
+  var note = ($("noteText").value || "").trim();
+  var btn = $("sendNoteBtn");
+  var label = $("noteSent");
+  if (!note) { label.textContent = "Write a note first."; return; }
+  btn.disabled = true;
+  label.textContent = "Sending…";
+  var params = new URLSearchParams();
+  var nm = cleanerName();
+  if (nm) params.append(FORM1.name, nm);
+  ROOMS.forEach(function (room) {
+    (checks[room.slug] || []).forEach(function (idx) { params.append(room.entry, room.tasks[idx]); });
+  });
+  params.append(FORM1.note, note);
+  params.append("fbzx", FORM1.fbzx);
+  postForm(FORM1.url, params).then(function () {
+    $("noteText").value = "";
+    label.textContent = "✓ Note sent " + timeNow();
+    btn.disabled = false;
+    refreshLive();
+  }).catch(function () {
+    label.textContent = "Couldn't send — check connection and try again.";
+    btn.disabled = false;
+  });
+}
+function logSupply(item, btn) {
+  btn.disabled = true;
+  var params = new URLSearchParams();
+  params.append(FORM2.item, item.name);
+  params.append(FORM2.qty, "1");
+  params.append("fbzx", FORM2.fbzx);
+  var key = item.name.replace(/[^a-z0-9]+/gi, "-");
+  var loggedEl = $("logged-" + key);
+  postForm(FORM2.url, params).then(function () {
+    localUsed[item.name] = (localUsed[item.name] || 0) + 1;
+    lsSet(LS.localUsed, localUsed);
+    updateSupplyRow(item);
+    if (loggedEl) loggedEl.textContent = "✓ Logged " + timeNow();
+    btn.disabled = false;
+  }).catch(function () {
+    pending.uses.push({ name: item.name, ts: Date.now() });
+    lsSet(LS.pending, pending);
+    if (loggedEl) loggedEl.textContent = "Not sent — will retry";
+    btn.disabled = false;
+  });
+}
+function retryPending() {
+  pending.rooms.slice().forEach(function (slug) { submitRoom(slug); });
+  var uses = pending.uses.slice();
+  pending.uses = [];
+  lsSet(LS.pending, pending);
+  uses.forEach(function (u) {
+    var item = null;
+    SUPPLIES.forEach(function (s) { if (s.name === u.name) item = s; });
+    if (!item) return;
+    var params = new URLSearchParams();
+    params.append(FORM2.item, item.name);
+    params.append(FORM2.qty, "1");
+    params.append("fbzx", FORM2.fbzx);
+    postForm(FORM2.url, params).then(function () {
+      localUsed[item.name] = (localUsed[item.name] || 0) + 1;
+      lsSet(LS.localUsed, localUsed);
+      updateSupplyRow(item);
+    }).catch(function () {
+      pending.uses.push(u);
+      lsSet(LS.pending, pending);
+    });
+  });
+}
+
+/* ---------- CSV parsing ---------- */
+function parseCSV(text) {
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = false;
+      } else cur += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function fetchCSV(url) {
+  var sep = url.indexOf("?") === -1 ? "?" : "&";
+  return fetch(url + sep + "cb=" + Date.now()).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  });
+}
+
+/* ---------- Live record (reads the sheet, no sign-in) ---------- */
+function refreshLive() {
+  var btn = $("refreshBtn");
+  btn.disabled = true;
+  return Promise.allSettled([fetchCSV(CSV_URLS.supplies), fetchCSV(CSV_URLS.fr1), fetchCSV(CSV_URLS.fr2)])
+    .then(function (results) {
+      var ok = 0, errs = [];
+      if (results[0].status === "fulfilled") { ok++; applySuppliesCSV(results[0].value); }
+      else errs.push("Supplies");
+      if (results[1].status === "fulfilled") { ok++; applyFR1CSV(results[1].value); }
+      else errs.push("checklist responses");
+      if (results[2].status === "fulfilled") { ok++; applyFR2CSV(results[2].value); }
+      else errs.push("supplies responses");
+      sheetLoaded = ok > 0;
+      if (ok === 3) {
+        lsSet(LS.sheetCache, { used: sheetUsed, checked: sheetChecked, notes: sheetNotes, starts: sheetStarts, at: Date.now() });
+      }
+      renderLiveRecord();
+      renderSupplies();
+      var line = $("syncLine");
+      if (ok === 3) {
+        line.classList.remove("error");
+        line.textContent = "Live record updated " + timeNow() + " · refreshes every minute.";
+      } else {
+        line.classList.add("error");
+        line.textContent = "Couldn't reach the sheet for: " + errs.join(", ") + ". Showing the last saved counts — tap ↻ Refresh to try again.";
+      }
+      btn.disabled = false;
+    })
+    .catch(function () {
+      $("syncLine").classList.add("error");
+      $("syncLine").textContent = "Couldn't reach the sheet. Showing the last saved counts — tap ↻ Refresh to try again.";
+      btn.disabled = false;
+    });
+}
+function applySuppliesCSV(text) {
+  var rows = parseCSV(text);
+  for (var i = 1; i < rows.length; i++) {
+    var name = (rows[i][0] || "").trim();
+    var qty = (rows[i][1] || "").trim();
+    if (!name) continue;
+    sheetStarts[name] = qty === "" ? null : parseInt(qty, 10);
+  }
+}
+function applyFR1CSV(text) {
+  var rows = parseCSV(text);
+  if (!rows.length) return;
+  var head = rows[0];
+  var colIdx = {};
+  head.forEach(function (h, i) { colIdx[h.trim()] = i; });
+  var titleBySlug = {};
+  ROOMS.forEach(function (r) { titleBySlug[r.title] = r.slug; });
+  var latest = {};   /* slug -> {ts, tasks[]} most recent non-empty row per room */
+  var notes = [];
+  for (var i = 1; i < rows.length; i++) {
+    var row = rows[i];
+    var ts = row[0] || "";
+    var nm = row[colIdx["Your name"]] || "";
+    var note = row[colIdx["Anything to tell Kate? (broken, missing, running low)"]] || "";
+    if (note.trim()) notes.push({ ts: ts, name: nm, note: note });
+    ROOMS.forEach(function (room) {
+      var cell = row[colIdx[room.title]] || "";
+      if (!cell.trim()) return;
+      var found = [];
+      room.tasks.forEach(function (t) { if (cell.indexOf(t) !== -1) found.push(t); });
+      if (found.length) latest[room.slug] = { ts: ts, tasks: found };
+    });
+  }
+  sheetChecked = {};
+  Object.keys(latest).forEach(function (slug) { sheetChecked[slug] = latest[slug].tasks; });
+  notes.sort(function (a, b) { return (b.ts < a.ts ? -1 : 1); });
+  sheetNotes = notes.slice(0, 3);
+}
+function applyFR2CSV(text) {
+  var rows = parseCSV(text);
+  if (!rows.length) return;
+  var head = rows[0];
+  var itemCol = head.indexOf("Which supply did you use?");
+  var qtyCol = head.indexOf("How many did you use?");
+  var used = {};
+  for (var i = 1; i < rows.length; i++) {
+    var name = (rows[i][itemCol] || "").trim();
+    var q = parseInt(rows[i][qtyCol] || "0", 10) || 0;
+    if (name && q) used[name] = (used[name] || 0) + q;
+  }
+  /* Reconcile local (not-yet-in-sheet) uses so nothing is double-counted:
+     uses that have landed in the sheet since the last refresh drop out of localUsed. */
+  var newLocal = {};
+  Object.keys(localUsed).forEach(function (name) {
+    var landed = Math.max(0, (used[name] || 0) - (prevSheetUsed[name] || 0));
+    var stillPending = Math.max(0, localUsed[name] - landed);
+    if (stillPending) newLocal[name] = stillPending;
+  });
+  localUsed = newLocal;
+  lsSet(LS.localUsed, localUsed);
+  prevSheetUsed = used;
+  lsSet(LS.prevSheetUsed, prevSheetUsed);
+  sheetUsed = used;
+}
+function renderLiveRecord() {
+  var host = $("liveRecord");
+  var html = "";
+  var anyRoom = false;
+  ROOMS.forEach(function (room) {
+    var list = sheetChecked[room.slug] || [];
+    if (!list.length) return;
+    anyRoom = true;
+    html += "<h3>" + esc(room.title) + " — " + list.length + " of " + room.tasks.length + " in the sheet</h3><ul>";
+    list.forEach(function (t) { html += "<li>" + esc(t) + "</li>"; });
+    html += "</ul>";
+  });
+  if (!anyRoom) html += "<p class=\"empty\">Nothing checked in the sheet yet for this turnover.</p>";
+  if (sheetNotes.length) {
+    html += "<h3>Notes to Kate</h3><ul>";
+    sheetNotes.forEach(function (n) {
+      html += "<li>“" + esc(n.note) + "”" + (n.name ? " — " + esc(n.name) : "") + (n.ts ? " <span style=\"color:var(--muted)\">(" + esc(n.ts) + ")</span>" : "") + "</li>";
+    });
+    html += "</ul>";
+  }
+  host.innerHTML = html;
+}
+
+/* ---------- Init ---------- */
+function init() {
+  var savedName = lsGet(LS.name, "");
+  if (savedName) $("cleanerName").value = savedName;
+  $("cleanerName").addEventListener("change", function () { lsSet(LS.name, cleanerName()); });
+  $("sendNoteBtn").addEventListener("click", submitNote);
+  $("refreshBtn").addEventListener("click", function () { refreshLive(); });
+  var cache = lsGet(LS.sheetCache, null);
+  if (cache) {
+    sheetUsed = cache.used || {};
+    sheetChecked = cache.checked || {};
+    sheetNotes = cache.notes || [];
+    sheetStarts = cache.starts || {};
+    renderLiveRecord();
+  }
+  renderChecklist();
+  renderSupplies();
+  updateCounter();
+  refreshLive();
+  retryPending();
+  setInterval(function () { refreshLive(); }, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) refreshLive();
+  });
+}
+init();
+</script>
+</body>
+</html>
